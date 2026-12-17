@@ -35,7 +35,46 @@ function parseHoraMinutos(hora: string): number {
   return h * 60 + (m || 0);
 }
 
-export const TEMPO_PLANEJADO_TURNO_MINUTOS = 440;
+/** Primeiro dia (YYYY-MM-DD) da escala 5x2. Datas anteriores continuam na escala 6x1. */
+export const INICIO_ESCALA_5X2 = '2026-12-16';
+
+/** Tempo planejado por turno na escala antiga (6x1) */
+const TEMPO_PLANEJADO_6X1_MINUTOS = 440;
+
+interface HorarioTurno {
+  inicio: string;
+  fim: string;
+}
+
+const HORARIOS_6X1: Record<string, HorarioTurno> = {
+  'Turno A': { inicio: '06:00', fim: '14:20' },
+  'Turno B': { inicio: '14:20', fim: '22:40' },
+  'Turno C': { inicio: '22:40', fim: '06:00' },
+};
+
+export const HORARIOS_5X2: Record<string, HorarioTurno> = {
+  'Turno A': { inicio: '06:10', fim: '14:22' },
+  'Turno B': { inicio: '14:22', fim: '22:22' },
+  'Turno C': { inicio: '22:22', fim: '06:10' },
+};
+
+export function isEscala5x2(data: string): boolean {
+  return data >= INICIO_ESCALA_5X2;
+}
+
+/** Sábado ou domingo trabalhado na escala 5x2 (segunda a sexta) é produção extra. */
+export function isDiaExtra(data?: string | null): boolean {
+  if (!data || !isEscala5x2(data)) return false;
+  const diaSemana = parseDateISO(data).getDay();
+  return diaSemana === 0 || diaSemana === 6;
+}
+
+/** Texto com os horários dos turnos vigentes na data */
+export function descreverHorariosTurnos(data: string): string {
+  return Object.entries(isEscala5x2(data) ? HORARIOS_5X2 : HORARIOS_6X1)
+    .map(([nome, h]) => `${nome.replace('Turno ', '')}: ${h.inicio}–${h.fim}`)
+    .join(' · ');
+}
 
 /** Calcula duração do turno em minutos (suporta turnos que cruzam meia-noite) */
 export function calcularDuracaoTurnoMinutos(horaInicio: string, horaFim: string): number {
@@ -44,10 +83,22 @@ export function calcularDuracaoTurnoMinutos(horaInicio: string, horaFim: string)
   return fim > inicio ? fim - inicio : 24 * 60 - inicio + fim;
 }
 
-/** Retorna o tempo planejado do turno conforme o regime 6x1 de 440 minutos */
-export function calcularTempoPlanejadoTurnoMinutos(horaInicio: string, horaFim: string): number {
-  const duracao = calcularDuracaoTurnoMinutos(horaInicio, horaFim);
-  return Math.min(Math.max(0, duracao), TEMPO_PLANEJADO_TURNO_MINUTOS);
+/**
+ * Tempo planejado do turno na data do registro: duração cheia na escala 5x2,
+ * 440 minutos na 6x1. Os horários da 5x2 vêm de HORARIOS_5X2; os do banco só são
+ * usados para turnos fora da escala A/B/C.
+ */
+export function calcularTempoPlanejadoTurnoMinutos(
+  turno: { nome?: string; hora_inicio?: string; hora_fim?: string },
+  data: string,
+): number {
+  if (isEscala5x2(data)) {
+    const horario = HORARIOS_5X2[turno.nome ?? ''];
+    if (horario) return calcularDuracaoTurnoMinutos(horario.inicio, horario.fim);
+  }
+  if (!turno.hora_inicio || !turno.hora_fim) return TEMPO_PLANEJADO_6X1_MINUTOS;
+  const duracao = calcularDuracaoTurnoMinutos(turno.hora_inicio, turno.hora_fim);
+  return isEscala5x2(data) ? duracao : Math.min(duracao, TEMPO_PLANEJADO_6X1_MINUTOS);
 }
 
 /**

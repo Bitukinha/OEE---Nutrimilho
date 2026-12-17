@@ -1,6 +1,7 @@
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { format, parseISO } from 'date-fns';
+import { isDiaExtra } from '@/lib/dateUtils';
 import { RegistroProducao } from '@/hooks/useRegistrosProducao';
 import logoNutrimilho from '@/assets/logo-nutrimilho.png';
 
@@ -120,7 +121,7 @@ export const exportOEEReport = async (
 
     return [
       r.data ? format(parseISO(r.data), 'dd/MM/yyyy') : '-',
-      r.turnos?.nome || '-',
+      `${r.turnos?.nome || '-'}${isDiaExtra(r.data) ? ' (extra)' : ''}`,
       r.equipamentos?.nome || '-',
       `${disponibilidade.toFixed(1)}%`,
       `${performance.toFixed(1)}%`,

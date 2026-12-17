@@ -124,9 +124,9 @@ export const useRegistrosProducao = (filters?: { dataInicio?: string; dataFim?: 
       const transformed = (data || []).map((r: any) => {
         const paradas = r.paradas ?? [];
         const paradasSum = paradas.reduce((acc: number, p: any) => acc + (p.duracao || 0), 0);
-        const turno = (r.turnos as { hora_inicio?: string; hora_fim?: string } | null) ?? null;
+        const turno = (r.turnos as { nome?: string; hora_inicio?: string; hora_fim?: string } | null) ?? null;
         const tempoPlanejado = turno?.hora_inicio && turno?.hora_fim
-          ? calcularTempoPlanejadoTurnoMinutos(turno.hora_inicio, turno.hora_fim)
+          ? calcularTempoPlanejadoTurnoMinutos(turno, r.data)
           : Number(r.tempo_planejado || 0);
 
         const disponibilidade = calcularDisponibilidadeComParadas(tempoPlanejado, paradasSum);
@@ -179,12 +179,12 @@ export const useCreateRegistroProducao = () => {
 
       const { data: turnoData } = await supabase
         .from('turnos')
-        .select('hora_inicio, hora_fim')
+        .select('nome, hora_inicio, hora_fim')
         .eq('id', registro.turno_id)
         .single();
 
       const tempoPlanejado = turnoData
-        ? calcularTempoPlanejadoTurnoMinutos(turnoData.hora_inicio, turnoData.hora_fim)
+        ? calcularTempoPlanejadoTurnoMinutos(turnoData, registro.data)
         : Math.max(1, registro.tempo_planejado);
       const tempoReal = Math.min(tempoPlanejado, Math.max(0, registro.tempo_real || tempoPlanejado));
 

@@ -12,6 +12,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { useRegistrosProducao } from '@/hooks/useRegistrosProducao';
 import { cn } from '@/lib/utils';
+import { isDiaExtra } from '@/lib/dateUtils';
 import { getOEEColor, getOEELevel } from '@/types/oee';
 import { FileSpreadsheet, Loader2 } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
@@ -68,6 +69,9 @@ const ProductionTable = () => {
                       <TableRow key={row.id} className="hover:bg-muted/30">
                         <TableCell className="font-medium">
                           {row.data ? format(parseISO(row.data), 'dd/MM/yyyy') : '-'}
+                          {isDiaExtra(row.data) && (
+                            <Badge variant="secondary" className="ml-2">Extra</Badge>
+                          )}
                         </TableCell>
                         <TableCell>
                           <Badge variant="outline" className="font-normal">

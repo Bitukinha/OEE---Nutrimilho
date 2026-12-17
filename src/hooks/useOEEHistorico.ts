@@ -112,9 +112,9 @@ export const useOEEHistorico = (dias: number = 30, range?: OEEHistoricoRange) =>
         const bloqProp = dados.bloqueados / regs.length;
 
         regs.forEach(r => {
-          const turno = (r.turnos as { hora_inicio?: string; hora_fim?: string } | null) ?? null;
+          const turno = (r.turnos as { nome?: string; hora_inicio?: string; hora_fim?: string } | null) ?? null;
           const tempoPlanejado = turno?.hora_inicio && turno?.hora_fim
-            ? calcularTempoPlanejadoTurnoMinutos(turno.hora_inicio, turno.hora_fim)
+            ? calcularTempoPlanejadoTurnoMinutos(turno, r.data)
             : Number(r.tempo_planejado || 0);
           const disp = calcularDisponibilidadeComParadas(tempoPlanejado, paradasProp);
           const metaKg = r.capacidade_hora || 0;
@@ -160,9 +160,9 @@ export const useOEEHistorico = (dias: number = 30, range?: OEEHistoricoRange) =>
           const bloqProp = bloqTurno / regsTurno.length;
 
           regsTurno.forEach(r => {
-            const turno = (r.turnos as { hora_inicio?: string; hora_fim?: string } | null) ?? null;
+            const turno = (r.turnos as { nome?: string; hora_inicio?: string; hora_fim?: string } | null) ?? null;
             const tempoPlanejado = turno?.hora_inicio && turno?.hora_fim
-              ? calcularTempoPlanejadoTurnoMinutos(turno.hora_inicio, turno.hora_fim)
+              ? calcularTempoPlanejadoTurnoMinutos(turno, r.data)
               : Number(r.tempo_planejado || 0);
             const disp = calcularDisponibilidadeComParadas(tempoPlanejado, paradasProp);
             const metaKg = r.capacidade_hora || 0;

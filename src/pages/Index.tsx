@@ -22,6 +22,7 @@ import { useEquipamentos } from '@/hooks/useEquipamentos';
 import { useOEEHistorico } from '@/hooks/useOEEHistorico';
 import { Clock, Gauge, Award, Activity, CheckCircle, AlertTriangle, Wrench, Loader2, CalendarIcon, History, Trophy } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { descreverHorariosTurnos, formatDateISO, isDiaExtra } from '@/lib/dateUtils';
 import { getOEEColor } from '@/types/oee';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
@@ -299,9 +300,12 @@ const Index = () => {
 
             {/* OEE por Turno */}
             <div className="mb-8">
-              <p className="text-sm text-muted-foreground mb-4">
-                A: 06:00–14:20 · B: 14:20–22:40 · C: 22:40–06:00
-              </p>
+              <div className="text-sm text-muted-foreground mb-4">
+                {descreverHorariosTurnos(dataFiltro ?? formatDateISO(new Date()))}
+                {isDiaExtra(dataFiltro) && (
+                  <Badge variant="secondary" className="ml-2">Dia extra</Badge>
+                )}
+              </div>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {turnosOrdenados.map((turno, index) => (
                   <div key={turno.turno_id} style={{ animationDelay: `${0.1 * index}s` }}>

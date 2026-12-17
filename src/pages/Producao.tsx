@@ -40,7 +40,7 @@ import { format, parseISO } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { getOEEColor, getOEELevel } from '@/types/oee';
 import { useTurnos } from '@/hooks/useTurnos';
-import { getRangeDoMes } from '@/lib/dateUtils';
+import { getRangeDoMes, isDiaExtra } from '@/lib/dateUtils';
 
 const Producao = () => {
   const [filters, setFilters] = useState<{
@@ -259,6 +259,9 @@ const Producao = () => {
                         <TableRow key={registro.id} className="hover:bg-muted/30">
                           <TableCell className="font-medium">
                             {registro.data ? format(parseISO(registro.data), 'dd/MM/yyyy') : '-'}
+                            {isDiaExtra(registro.data) && (
+                              <Badge variant="secondary" className="ml-2">Extra</Badge>
+                            )}
                           </TableCell>
                           <TableCell>
                             <Badge variant="outline" className="font-normal">

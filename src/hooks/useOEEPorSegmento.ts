@@ -20,15 +20,16 @@ export interface OEESegmentoData {
 export interface RegistroSegmento {
   id: string;
   equipamento_id: string;
+  data: string;
   tempo_planejado: number | null;
   capacidade_hora: number | null;
   total_produzido: number | null;
   equipamentos?: { id: string; nome: string } | null;
-  turnos?: { hora_inicio?: string; hora_fim?: string } | null;
+  turnos?: { nome?: string; hora_inicio?: string; hora_fim?: string } | null;
 }
 
 /** Colunas que o cálculo por segmento precisa de registros_producao */
-export const REGISTRO_SEGMENTO_SELECT = '*, equipamentos(id, nome), turnos(hora_inicio, hora_fim)';
+export const REGISTRO_SEGMENTO_SELECT = '*, equipamentos(id, nome), turnos(nome, hora_inicio, hora_fim)';
 
 export interface ParadaSegmento {
   registro_id: string | null;
@@ -89,7 +90,7 @@ export const calcularOEESegmentos = (
       // Disponibilidade = (tempo planejado do turno - paradas do registro) / tempo planejado
       const turno = r.turnos ?? null;
       const tempoPlanejado = turno?.hora_inicio && turno?.hora_fim
-        ? calcularTempoPlanejadoTurnoMinutos(turno.hora_inicio, turno.hora_fim)
+        ? calcularTempoPlanejadoTurnoMinutos(turno, r.data)
         : Number(r.tempo_planejado || 0);
       const disp = calcularDisponibilidadeComParadas(tempoPlanejado, paradasPorRegistro[r.id] || 0);
 

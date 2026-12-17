@@ -25,7 +25,7 @@ import {
 import { useCreateRegistroProducao, RegistroProducaoInput } from '@/hooks/useRegistrosProducao';
 import { useEquipamentos } from '@/hooks/useEquipamentos';
 import { useTurnos } from '@/hooks/useTurnos';
-import { calcularTempoPlanejadoTurnoMinutos } from '@/lib/dateUtils';
+import { calcularTempoPlanejadoTurnoMinutos, isDiaExtra } from '@/lib/dateUtils';
 import { Plus } from 'lucide-react';
 
 const registroSchema = z.object({
@@ -64,8 +64,8 @@ const RegistroProducaoForm = () => {
       data: format(new Date(), 'yyyy-MM-dd'),
       equipamento_id: '',
       turno_id: '',
-      tempo_planejado: 440,
-      tempo_real: 440,
+      tempo_planejado: 480,
+      tempo_real: 480,
       capacidade_hora: 100,
       total_produzido: 0,
       defeitos: 0,
@@ -98,14 +98,19 @@ const RegistroProducaoForm = () => {
     setValue('equipamento_id', id);
   };
 
-  const handleTurnoChange = (id: string) => {
-    setValue('turno_id', id);
-    const turno = turnos?.find(t => t.id === id);
-    if (turno) {
-      const duracao = calcularTempoPlanejadoTurnoMinutos(turno.hora_inicio, turno.hora_fim);
+  // O tempo planejado depende do turno e da escala vigente na data
+  const atualizarTempos = (turnoId: string, data: string) => {
+    const turno = turnos?.find(t => t.id === turnoId);
+    if (turno && data) {
+      const duracao = calcularTempoPlanejadoTurnoMinutos(turno, data);
       setValue('tempo_planejado', duracao);
       setValue('tempo_real', duracao);
     }
+  };
+
+  const handleTurnoChange = (id: string) => {
+    setValue('turno_id', id);
+    atualizarTempos(id, watch('data'));
   };
 
   const onSubmit = async (data: RegistroFormData) => {
@@ -140,7 +145,18 @@ const RegistroProducaoForm = () => {
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="data">Data *</Label>
-              <Input id="data" type="date" {...register('data')} />
+              <Input
+                id="data"
+                type="date"
+                {...register('data', {
+                  onChange: (e) => atualizarTempos(watch('turno_id'), e.target.value),
+                })}
+              />
+              {isDiaExtra(watch('data')) && (
+                <p className="text-sm text-muted-foreground">
+                  Sábado/domingo: será registrado como produção extra.
+                </p>
+              )}
               {errors.data && (
                 <p className="text-sm text-destructive">{errors.data.message}</p>
               )}

@@ -49,9 +49,9 @@ export async function seedTestData() {
       const { error: insertTError } = await supabase
         .from('turnos')
         .insert([
-          { nome: 'Turno A', hora_inicio: '06:00', hora_fim: '14:20' },
-          { nome: 'Turno B', hora_inicio: '14:20', hora_fim: '22:40' },
-          { nome: 'Turno C', hora_inicio: '22:40', hora_fim: '06:00' },
+          { nome: 'Turno A', hora_inicio: '06:10', hora_fim: '14:22' },
+          { nome: 'Turno B', hora_inicio: '14:22', hora_fim: '22:22' },
+          { nome: 'Turno C', hora_inicio: '22:22', hora_fim: '06:10' },
         ]);
       
       if (insertTError) {
@@ -62,9 +62,9 @@ export async function seedTestData() {
     } else {
       // make sure all expected turnos are present
       const expected = [
-        { nome: 'Turno A', hora_inicio: '06:00', hora_fim: '14:20' },
-        { nome: 'Turno B', hora_inicio: '14:20', hora_fim: '22:40' },
-        { nome: 'Turno C', hora_inicio: '22:40', hora_fim: '06:00' },
+        { nome: 'Turno A', hora_inicio: '06:10', hora_fim: '14:22' },
+        { nome: 'Turno B', hora_inicio: '14:22', hora_fim: '22:22' },
+        { nome: 'Turno C', hora_inicio: '22:22', hora_fim: '06:10' },
       ];
       for (const t of expected) {
         const exists = turnos.find((x: any) => x.nome === t.nome);

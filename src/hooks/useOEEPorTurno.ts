@@ -147,9 +147,9 @@ export const useOEEPorTurno = (dataInicio?: string, dataFim?: string) => {
         registrosTurno.forEach(registro => {
           // Somar as paradas deste registro (se existirem)
           const paradasSumRegistro = paradasPorRegistro[registro.id] || 0;
-          const turno = (registro.turnos as { hora_inicio?: string; hora_fim?: string } | null) ?? null;
+          const turno = (registro.turnos as { nome?: string; hora_inicio?: string; hora_fim?: string } | null) ?? null;
           const tempoPlanejado = turno?.hora_inicio && turno?.hora_fim
-            ? calcularTempoPlanejadoTurnoMinutos(turno.hora_inicio, turno.hora_fim)
+            ? calcularTempoPlanejadoTurnoMinutos(turno, registro.data)
             : Number(registro.tempo_planejado || 0);
 
           // Disponibilidade = (Tempo Planejado - Paradas) / Tempo Planejado
